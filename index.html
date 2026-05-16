@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --border: #E0DDD6;
+      --text: #1A1916;
+      --muted: #7A7870;
+      --accent: #1A1916;
+      --accent-light: #F0EDE6;
+      --green: #2D6A4F;
+      --green-bg: #EAF4EE;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      max-width: 520px;
+      margin: 0 auto 1rem;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .col-header {
+      display: grid;
+      grid-template-columns: 100px 1fr 1fr 32px;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .col-header span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    #people-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .person-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 1fr 32px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inp-wrap {
+      position: relative;
+    }
+
+    .inp-wrap .symbol {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--muted);
+      pointer-events: none;
+      font-family: 'DM Mono', monospace;
+    }
+
+    input[type=text], input[type=number] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      padding: 0 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .inp-wrap input[type=number] {
+      padding-left: 22px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder { color: var(--muted); }
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+
+    .del-btn:hover { background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; }
+
+    .add-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.15s;
+    }
+
+    .add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    .rounding-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      padding: 6px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .summary-card {
+      background: var(--accent-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      max-width: 520px;
+      margin: 0 auto 1rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 3px 0;
+    }
+
+    .summary-row.total {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 10px;
+    }
+
+    .summary-row span:last-child {
+      font-family: 'DM Mono', monospace;
+    }
+
+    .results-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .results-card .section-title {
+      padding: 1rem 1.25rem 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 1.25rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+    .result-row:hover { background: var(--bg); }
+
+    .result-name {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .result-right { text-align: right; }
+
+    .result-amount {
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--green);
+    }
+
+    .result-exact {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      margin-top: 1px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .col-header { grid-template-columns: 80px 1fr 1fr 32px; }
+      .person-row { grid-template-columns: 80px 1fr 1fr 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍽 Bill Calculator</h1>
+    <p>12.5% service charge included</p>
+  </header>
+
+  <div class="card">
+    <div class="section-title">Guests</div>
+    <div class="col-header">
+      <span>Name</span>
+      <span>Food</span>
+      <span>Drinks</span>
+      <span></span>
+    </div>
+    <div id="people-list"></div>
+    <button class="add-btn" onclick="addPerson()">+ Add person</button>
+
+    <div class="rounding-row">
+      <span>Round up to nearest</span>
+      <select id="rounding" onchange="calc()">
+        <option value="0">No rounding</option>
+        <option value="0.1" selected>10p</option>
+        <option value="0.5">50p</option>
+        <option value="1">£1</option>
+        <option value="5">£5</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-row"><span>Subtotal</span><span id="s-sub">£0.00</span></div>
+    <div class="summary-row"><span>Service charge (12.5%)</span><span id="s-svc">£0.00</span></div>
+    <div class="summary-row total"><span>Total collected</span><span id="s-total">£0.00</span></div>
+  </div>
+
+  <div class="results-card">
+    <div class="section-title">Each person pays</div>
+    <div id="results-list"><div class="empty-state">Add guests above to see their totals</div></div>
+  </div>
+
+  <script>
+    let people = [];
+    let idCounter = 0;
+
+    function addPerson() {
+      const id = idCounter++;
+      people.push({ id, name: '', food: '', drinks: '' });
+      renderList();
+      calc();
+      const inputs = document.querySelectorAll('.name-inp');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    function removePerson(id) {
+      people = people.filter(p => p.id !== id);
+      renderList();
+      calc();
+    }
+
+    function renderList() {
+      const list = document.getElementById('people-list');
+      list.innerHTML = '';
+      people.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'person-row';
+        row.innerHTML = `
+          <input class="name-inp" type="text" placeholder="Person ${i + 1}" value="${p.name}"
+            oninput="updateField(${p.id},'name',this.value)" />
+          <div class="inp-wrap">
+            <span class="symbol">£</span>
+            <input type="number" min="0" step="0.01" placeholder="0.00" value="${p.food}"
+              oninput="updateField(${p.id},'food',this.value)" inputmode="decimal" />
+          </div>
+          <div class="inp-wrap">
+            <span class="symbol">£</span>
+            <input type="number" min="0" step="0.01" placeholder="0.00" value="${p.drinks}"
+              oninput="updateField(${p.id},'drinks',this.value)" inputmode="decimal" />
+          </div>
+          <button class="del-btn" onclick="removePerson(${p.id})" aria-label="Remove">×</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateField(id, field, value) {
+      const p = people.find(x => x.id === id);
+      if (p) p[field] = value;
+      calc();
+    }
+
+    function roundUp(val, nearest) {
+      if (nearest === 0) return val;
+      return Math.ceil((val / nearest).toFixed(8)) * nearest;
+    }
+
+    function fmt(n) { return '£' + n.toFixed(2); }
+
+    function calc() {
+      const nearest = parseFloat(document.getElementById('rounding').value);
+      let subtotal = 0;
+      people.forEach(p => {
+        subtotal += (parseFloat(p.food) || 0) + (parseFloat(p.drinks) || 0);
+      });
+      const service = subtotal * 0.125;
+
+      document.getElementById('s-sub').textContent = fmt(subtotal);
+      document.getElementById('s-svc').textContent = fmt(service);
+
+      const results = document.getElementById('results-list');
+      if (people.length === 0) {
+        results.innerHTML = '<div class="empty-state">Add guests above to see their totals</div>';
+        document.getElementById('s-total').textContent = '£0.00';
+        return;
+      }
+
+      results.innerHTML = '';
+      let collected = 0;
+
+      people.forEach((p, i) => {
+        const sub = (parseFloat(p.food) || 0) + (parseFloat(p.drinks) || 0);
+        const withService = sub * 1.125;
+        const rounded = roundUp(withService, nearest);
+        collected += rounded;
+
+        const row = document.createElement('div');
+        row.className = 'result-row';
+        const label = p.name || `Person ${i + 1}`;
+        const showExact = nearest > 0 && Math.abs(rounded - withService) > 0.001;
+        row.innerHTML = `
+          <span class="result-name">${label}</span>
+          <div class="result-right">
+            <div class="result-amount">${fmt(rounded)}</div>
+            ${showExact ? `<div class="result-exact">exact: ${fmt(withService)}</div>` : ''}
+          </div>
+        `;
+        results.appendChild(row);
+      });
+
+      document.getElementById('s-total').textContent = fmt(collected);
+    }
+
+    addPerson();
+    addPerson();
+    addPerson();
+  </script>
+</body>
+</html>
