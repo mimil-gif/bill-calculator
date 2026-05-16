@@ -18,7 +18,6 @@
       --accent: #1A1916;
       --accent-light: #F0EDE6;
       --green: #2D6A4F;
-      --green-bg: #EAF4EE;
       --radius: 12px;
       --radius-sm: 8px;
     }
@@ -64,6 +63,82 @@
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 1rem;
+    }
+
+    /* Service charge row */
+    .service-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    .service-row label {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .service-inp-wrap {
+      position: relative;
+      width: 90px;
+    }
+
+    .service-inp-wrap input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--text);
+      padding: 0 24px 0 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .service-inp-wrap input:focus { border-color: var(--accent); }
+
+    .service-inp-wrap .pct {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Divider inside card */
+    .card-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1rem 0;
     }
 
     .col-header {
@@ -130,10 +205,7 @@
       font-size: 13px;
     }
 
-    input:focus {
-      border-color: var(--accent);
-    }
-
+    input:focus { border-color: var(--accent); }
     input::placeholder { color: var(--muted); }
     input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 
@@ -222,9 +294,7 @@
       padding-top: 10px;
     }
 
-    .summary-row span:last-child {
-      font-family: 'DM Mono', monospace;
-    }
+    .summary-row span:last-child { font-family: 'DM Mono', monospace; }
 
     .results-card {
       background: var(--surface);
@@ -235,9 +305,7 @@
       margin: 0 auto;
     }
 
-    .results-card .section-title {
-      padding: 1rem 1.25rem 0;
-    }
+    .results-card .section-title { padding: 1rem 1.25rem 0; }
 
     .result-row {
       display: flex;
@@ -251,11 +319,7 @@
     .result-row:last-child { border-bottom: none; }
     .result-row:hover { background: var(--bg); }
 
-    .result-name {
-      font-size: 14px;
-      color: var(--text);
-    }
-
+    .result-name { font-size: 14px; color: var(--text); }
     .result-right { text-align: right; }
 
     .result-amount {
@@ -289,9 +353,30 @@
 
   <header>
     <h1>🍽 Bill Calculator</h1>
-    <p>12.5% service charge included</p>
+    <p id="header-sub">12.5% service charge</p>
   </header>
 
+  <!-- Service charge card -->
+  <div class="card">
+    <div class="section-title">Service Charge</div>
+    <div class="service-row">
+      <label for="service-input">Rate</label>
+      <div class="service-inp-wrap">
+        <input type="number" id="service-input" min="0" max="100" step="0.5" value="12.5"
+          oninput="onServiceInput()" inputmode="decimal" />
+        <span class="pct">%</span>
+      </div>
+      <div class="preset-btns">
+        <button class="preset-btn active" onclick="setService(0)">0%</button>
+        <button class="preset-btn" onclick="setService(10)">10%</button>
+        <button class="preset-btn active" onclick="setService(12.5)">12.5%</button>
+        <button class="preset-btn" onclick="setService(15)">15%</button>
+        <button class="preset-btn" onclick="setService(20)">20%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guests card -->
   <div class="card">
     <div class="section-title">Guests</div>
     <div class="col-header">
@@ -317,7 +402,7 @@
 
   <div class="summary-card">
     <div class="summary-row"><span>Subtotal</span><span id="s-sub">£0.00</span></div>
-    <div class="summary-row"><span>Service charge (12.5%)</span><span id="s-svc">£0.00</span></div>
+    <div class="summary-row"><span id="s-svc-label">Service charge (12.5%)</span><span id="s-svc">£0.00</span></div>
     <div class="summary-row total"><span>Total collected</span><span id="s-total">£0.00</span></div>
   </div>
 
@@ -329,6 +414,36 @@
   <script>
     let people = [];
     let idCounter = 0;
+    let serviceRate = 12.5; // percentage
+
+    function setService(val) {
+      serviceRate = val;
+      document.getElementById('service-input').value = val;
+      updatePresetButtons();
+      updateLabels();
+      calc();
+    }
+
+    function onServiceInput() {
+      const val = parseFloat(document.getElementById('service-input').value);
+      serviceRate = isNaN(val) ? 0 : Math.max(0, Math.min(100, val));
+      updatePresetButtons();
+      updateLabels();
+      calc();
+    }
+
+    function updatePresetButtons() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const v = parseFloat(btn.textContent);
+        btn.classList.toggle('active', v === serviceRate);
+      });
+    }
+
+    function updateLabels() {
+      const pct = serviceRate % 1 === 0 ? serviceRate.toFixed(0) : serviceRate;
+      document.getElementById('s-svc-label').textContent = `Service charge (${pct}%)`;
+      document.getElementById('header-sub').textContent = `${pct}% service charge`;
+    }
 
     function addPerson() {
       const id = idCounter++;
@@ -385,11 +500,13 @@
 
     function calc() {
       const nearest = parseFloat(document.getElementById('rounding').value);
+      const rate = serviceRate / 100;
+
       let subtotal = 0;
       people.forEach(p => {
         subtotal += (parseFloat(p.food) || 0) + (parseFloat(p.drinks) || 0);
       });
-      const service = subtotal * 0.125;
+      const service = subtotal * rate;
 
       document.getElementById('s-sub').textContent = fmt(subtotal);
       document.getElementById('s-svc').textContent = fmt(service);
@@ -406,7 +523,7 @@
 
       people.forEach((p, i) => {
         const sub = (parseFloat(p.food) || 0) + (parseFloat(p.drinks) || 0);
-        const withService = sub * 1.125;
+        const withService = sub * (1 + rate);
         const rounded = roundUp(withService, nearest);
         collected += rounded;
 
@@ -427,6 +544,8 @@
       document.getElementById('s-total').textContent = fmt(collected);
     }
 
+    // Init
+    updatePresetButtons();
     addPerson();
     addPerson();
     addPerson();
